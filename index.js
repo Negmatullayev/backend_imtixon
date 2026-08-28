@@ -13,7 +13,7 @@ app.use(cors());
 
 async function connectToDB() {
   try {
-    await connect(process.env.MONGO_URI);
+    await connect(process.env.MONGO_URL);
     console.log("MongoDB connected");
   } catch (error) {
     console.log("DB error:", error.message);
@@ -63,7 +63,7 @@ const swaggerDocs = swaggerJsdoc({
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "Abubakr Imtix API",
+      title: "Abubakr Imtixon API",
       version: "1.0.0",
       description: "Lid, student, group, lesson, payment va xodimlar API",
     },
