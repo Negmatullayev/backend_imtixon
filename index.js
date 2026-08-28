@@ -63,7 +63,7 @@ const swaggerDocs = swaggerJsdoc({
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "Education Management API",
+      title: "Abubakr Imtix API",
       version: "1.0.0",
       description: "Lid, student, group, lesson, payment va xodimlar API",
     },
