@@ -7,6 +7,20 @@ const {
   updateLidStatus,
   deleteLidStatus,
 } = require("../controllers/lidStatusController");
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerLidStatusValidationSchema,
+  updateLidStatusValidationSchema,
+} = require("../validation/lidStatusValidation");
 
 /**
  * @swagger
@@ -33,7 +47,7 @@ const {
  *       201: { description: Lid status yaratildi }
  *       500: { description: Server xatosi }
  */
-router.post("/", createLidStatus);
+router.post("/", validate(registerLidStatusValidationSchema), createLidStatus);
 /**
  * @swagger
  * /api/lid-statuses:
@@ -82,7 +96,7 @@ router.get("/:id", getLidStatusById);
  *       200: { description: Lid status yangilandi }
  *       404: { description: Lid status topilmadi }
  */
-router.patch("/:id", updateLidStatus);
+router.patch("/:id", validate(updateLidStatusValidationSchema), updateLidStatus);
 /**
  * @swagger
  * /api/lid-statuses/{id}:

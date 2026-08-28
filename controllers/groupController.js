@@ -11,7 +11,7 @@ const {
   Model: Group,
   name: "Group",
   plural: "groups",
-  populate: ["branch_id"],
+  populate: ["branch_id", "group_stage_id"],
 });
 
 const searchGroup = async (req, res) => {
@@ -23,7 +23,7 @@ const searchGroup = async (req, res) => {
         .json({ success: false, message: "Search query is required" });
     const groups = await Group.find({
       group_name: { $regex: query, $options: "i" },
-    }).populate("branch_id");
+    }).populate("branch_id group_stage_id");
     res.json({ success: true, innerData: groups });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

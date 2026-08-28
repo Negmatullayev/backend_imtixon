@@ -7,6 +7,20 @@ const {
   updateStage,
   deleteStage,
 } = require("../controllers/stageController");
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerStageValidationSchema,
+  updateStageValidationSchema,
+} = require("../validation/stageValidation");
 
 /**
  * @swagger
@@ -32,7 +46,7 @@ const {
  *     responses:
  *       201: { description: Stage yaratildi }
  */
-router.post("/", createStage);
+router.post("/", validate(registerStageValidationSchema), createStage);
 /**
  * @swagger
  * /api/stages:
@@ -80,7 +94,7 @@ router.get("/:id", getStageById);
  *     responses:
  *       200: { description: Stage yangilandi }
  */
-router.patch("/:id", updateStage);
+router.patch("/:id", validate(updateStageValidationSchema), updateStage);
 /**
  * @swagger
  * /api/stages/{id}:

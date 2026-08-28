@@ -9,6 +9,21 @@ const {
   deleteStuff,
   searchStuff,
 } = require("../controllers/stuffController");
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerStuffValidationSchema,
+  updateStuffValidationSchema,
+  loginStuffValidationSchema,
+} = require("../validation/stuffValidation");
 
 /**
  * @swagger
@@ -40,7 +55,7 @@ const {
  *       201: { description: Xodim yaratildi }
  *       400: { description: Login mavjud }
  */
-router.post("/register", postRegister);
+router.post("/register", validate(registerStuffValidationSchema), postRegister);
 /**
  * @swagger
  * /stuff/login:
@@ -61,7 +76,7 @@ router.post("/register", postRegister);
  *       200: { description: Login muvaffaqiyatli }
  *       401: { description: Login yoki parol noto'g'ri }
  */
-router.post("/login", postLogin);
+router.post("/login", validate(loginStuffValidationSchema), postLogin);
 /**
  * @swagger
  * /stuff:
@@ -129,7 +144,7 @@ router.get("/:id", getStuffById);
  *     responses:
  *       200: { description: Xodim yangilandi }
  */
-router.patch("/:id", updateStuff);
+router.patch("/:id", validate(updateStuffValidationSchema), updateStuff);
 /**
  * @swagger
  * /stuff/{id}:

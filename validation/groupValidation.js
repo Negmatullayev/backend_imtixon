@@ -9,6 +9,7 @@ const registerGroupValidationSchema = Joi.object({
   room_number: Joi.string().optional().trim(),
   room_floor: Joi.number().integer().min(0).optional(),
   branch_id: id.required(),
+  group_stage_id: id.required(),
   lessons_quant: Joi.number().integer().min(0).optional(),
   is_active: Joi.boolean().optional(),
 });
@@ -20,6 +21,7 @@ const updateGroupValidationSchema = Joi.object({
   room_number: Joi.string().trim(),
   room_floor: Joi.number().integer().min(0),
   branch_id: id,
+  group_stage_id: id,
   lessons_quant: Joi.number().integer().min(0),
   is_active: Joi.boolean(),
 });

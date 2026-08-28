@@ -5,7 +5,22 @@ const {
   updateStuffRole,
   deleteStuffRole,
 } = require("../controllers/stuffRoleController");
-const { createCrudRouter } = require("./routeFactory");
+const { Router } = require("express");
+const router = Router();
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerStuffRoleValidationSchema,
+  updateStuffRoleValidationSchema,
+} = require("../validation/stuffRoleValidation");
 
 /** @swagger
  * tags:
@@ -114,10 +129,10 @@ const { createCrudRouter } = require("./routeFactory");
  *       200: { description: Bog'lanish o'chirildi }
  *       404: { description: Bog'lanish topilmadi }
  */
-module.exports = createCrudRouter({
-  create: createStuffRole,
-  getAll: getStuffRoles,
-  getById: getStuffRoleById,
-  update: updateStuffRole,
-  remove: deleteStuffRole,
-});
+router.post("/", validate(registerStuffRoleValidationSchema), createStuffRole);
+router.get("/", getStuffRoles);
+router.get("/:id", getStuffRoleById);
+router.patch("/:id", validate(updateStuffRoleValidationSchema), updateStuffRole);
+router.delete("/:id", deleteStuffRole);
+
+module.exports = router;

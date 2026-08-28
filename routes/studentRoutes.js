@@ -4,8 +4,24 @@ const {
   getStudentById,
   updateStudent,
   deleteStudent,
+  searchStudent,
 } = require("../controllers/studentController");
-const { createCrudRouter } = require("./routeFactory");
+const { Router } = require("express");
+const router = Router();
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerStudentValidationSchema,
+  updateStudentValidationSchema,
+} = require("../validation/studentValidation");
 
 /** @swagger
  * tags:
@@ -67,10 +83,11 @@ const { createCrudRouter } = require("./routeFactory");
  *     parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
  *     responses: { 200: { description: Student o'chirildi } }
  */
-module.exports = createCrudRouter({
-  create: createStudent,
-  getAll: getStudents,
-  getById: getStudentById,
-  update: updateStudent,
-  remove: deleteStudent,
-});
+router.post("/", validate(registerStudentValidationSchema), createStudent);
+router.get("/", getStudents);
+router.get("/search", searchStudent);
+router.get("/:id", getStudentById);
+router.patch("/:id", validate(updateStudentValidationSchema), updateStudent);
+router.delete("/:id", deleteStudent);
+
+module.exports = router;

@@ -5,7 +5,22 @@ const {
   updatePayment,
   deletePayment,
 } = require("../controllers/paymentController");
-const { createCrudRouter } = require("./routeFactory");
+const { Router } = require("express");
+const router = Router();
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerPaymentValidationSchema,
+  updatePaymentValidationSchema,
+} = require("../validation/paymentValidation");
 
 /** @swagger
  * tags:
@@ -67,10 +82,10 @@ const { createCrudRouter } = require("./routeFactory");
  *     parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
  *     responses: { 200: { description: To'lov o'chirildi } }
  */
-module.exports = createCrudRouter({
-  create: createPayment,
-  getAll: getPayments,
-  getById: getPaymentById,
-  update: updatePayment,
-  remove: deletePayment,
-});
+router.post("/", validate(registerPaymentValidationSchema), createPayment);
+router.get("/", getPayments);
+router.get("/:id", getPaymentById);
+router.patch("/:id", validate(updatePaymentValidationSchema), updatePayment);
+router.delete("/:id", deletePayment);
+
+module.exports = router;

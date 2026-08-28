@@ -12,6 +12,11 @@ const groupSchema = new Schema({
     ref: "Branch",
     required: true,
   },
+  group_stage_id: {
+    type: Schema.Types.ObjectId,
+    ref: "Stage",
+    required: true,
+  },
   lessons_quant: { type: Number, default: 0 },
   is_active: { type: Boolean, default: true },
 });

@@ -24,4 +24,13 @@ const updateStuffValidationSchema = Joi.object({
   is_active: Joi.boolean(),
 });
 
-module.exports = { registerStuffValidationSchema, updateStuffValidationSchema };
+const loginStuffValidationSchema = Joi.object({
+  login: Joi.string().required().trim().min(3).max(50),
+  parol: password.required(),
+});
+
+module.exports = {
+  registerStuffValidationSchema,
+  updateStuffValidationSchema,
+  loginStuffValidationSchema,
+};

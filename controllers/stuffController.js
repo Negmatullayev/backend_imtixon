@@ -1,5 +1,12 @@
 const { Stuff } = require("../models/StuffSchema");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
+const safeStuff = (stuff) => {
+  const data = stuff.toObject ? stuff.toObject() : { ...stuff };
+  delete data.parol;
+  return data;
+};
 
 const postRegister = async (req, res) => {
   try {
@@ -22,7 +29,7 @@ const postRegister = async (req, res) => {
       .json({
         success: true,
         message: "Stuff registered successfully",
-        innerData: stuff,
+        innerData: safeStuff(stuff),
       });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -45,7 +52,17 @@ const postLogin = async (req, res) => {
       return res
         .status(401)
         .json({ success: false, message: "Login or password is invalid" });
-    res.json({ success: true, message: "Login successful", innerData: stuff });
+    const token = jwt.sign(
+      { id: stuff._id, login: stuff.login },
+      process.env.JWT_SECRET || "development-secret",
+      { expiresIn: "1d" },
+    );
+    res.json({
+      success: true,
+      message: "Login successful",
+      token,
+      innerData: safeStuff(stuff),
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -56,7 +73,7 @@ const getStuffs = async (req, res) => {
     res.json({
       success: true,
       message: "All stuffs",
-      innerData: await Stuff.find({}),
+      innerData: (await Stuff.find({})).map(safeStuff),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -70,7 +87,7 @@ const getStuffById = async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "Stuff not found" });
-    res.json({ success: true, innerData: stuff });
+    res.json({ success: true, innerData: safeStuff(stuff) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -91,7 +108,7 @@ const updateStuff = async (req, res) => {
     res.json({
       success: true,
       message: "Stuff updated successfully",
-      innerData: stuff,
+      innerData: safeStuff(stuff),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -108,7 +125,7 @@ const deleteStuff = async (req, res) => {
     res.json({
       success: true,
       message: "Stuff deleted successfully",
-      innerData: stuff,
+      innerData: safeStuff(stuff),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -127,7 +144,7 @@ const searchStuff = async (req, res) => {
         (field) => ({ [field]: { $regex: query, $options: "i" } }),
       ),
     });
-    res.json({ success: true, innerData: stuffs });
+    res.json({ success: true, innerData: stuffs.map(safeStuff) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

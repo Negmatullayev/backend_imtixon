@@ -1,3 +1,9 @@
+const getErrorStatus = (error) => {
+  if (error.name === "ValidationError" || error.name === "CastError") return 400;
+  if (error.code === 11000) return 409;
+  return 500;
+};
+
 const createCrudController = ({ Model, name, plural, populate = [] }) => {
   const withPopulate = (query) =>
     populate.reduce((result, field) => result.populate(field), query);
@@ -13,7 +19,7 @@ const createCrudController = ({ Model, name, plural, populate = [] }) => {
           innerData: document,
         });
     } catch (error) {
-      res.status(500).json({ success: false, message: error.message });
+      res.status(getErrorStatus(error)).json({ success: false, message: error.message });
     }
   };
 
@@ -26,7 +32,7 @@ const createCrudController = ({ Model, name, plural, populate = [] }) => {
         innerData: documents,
       });
     } catch (error) {
-      res.status(500).json({ success: false, message: error.message });
+      res.status(getErrorStatus(error)).json({ success: false, message: error.message });
     }
   };
 
@@ -39,7 +45,7 @@ const createCrudController = ({ Model, name, plural, populate = [] }) => {
           .json({ success: false, message: `${name} not found` });
       res.json({ success: true, innerData: document });
     } catch (error) {
-      res.status(500).json({ success: false, message: error.message });
+      res.status(getErrorStatus(error)).json({ success: false, message: error.message });
     }
   };
 
@@ -61,7 +67,7 @@ const createCrudController = ({ Model, name, plural, populate = [] }) => {
         innerData: document,
       });
     } catch (error) {
-      res.status(500).json({ success: false, message: error.message });
+      res.status(getErrorStatus(error)).json({ success: false, message: error.message });
     }
   };
 
@@ -78,7 +84,7 @@ const createCrudController = ({ Model, name, plural, populate = [] }) => {
         innerData: document,
       });
     } catch (error) {
-      res.status(500).json({ success: false, message: error.message });
+      res.status(getErrorStatus(error)).json({ success: false, message: error.message });
     }
   };
 

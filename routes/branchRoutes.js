@@ -7,6 +7,20 @@ const {
   updateBranch,
   deleteBranch,
 } = require("../controllers/branchController");
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerBranchValidationSchema,
+  updateBranchValidationSchema,
+} = require("../validation/branchValidation");
 
 /**
  * @swagger
@@ -34,7 +48,7 @@ const {
  *     responses:
  *       201: { description: Filial yaratildi }
  */
-router.post("/", createBranch);
+router.post("/", validate(registerBranchValidationSchema), createBranch);
 /**
  * @swagger
  * /api/branches:
@@ -84,7 +98,7 @@ router.get("/:id", getBranchById);
  *     responses:
  *       200: { description: Filial yangilandi }
  */
-router.patch("/:id", updateBranch);
+router.patch("/:id", validate(updateBranchValidationSchema), updateBranch);
 /**
  * @swagger
  * /api/branches/{id}:

@@ -7,6 +7,20 @@ const {
   updateReasonLid,
   deleteReasonLid,
 } = require("../controllers/reasonLidController");
+const validate = (schema) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  if (error)
+    return res.status(400).json({
+      success: false,
+      message: error.details.map((detail) => detail.message).join(", "),
+    });
+  req.body = value;
+  next();
+};
+const {
+  registerReasonLidValidationSchema,
+  updateReasonLidValidationSchema,
+} = require("../validation/reasonLidValidation");
 
 /**
  * @swagger
@@ -32,7 +46,7 @@ const {
  *     responses:
  *       201: { description: Sabab yaratildi }
  */
-router.post("/", createReasonLid);
+router.post("/", validate(registerReasonLidValidationSchema), createReasonLid);
 /**
  * @swagger
  * /api/reasons:
@@ -80,7 +94,7 @@ router.get("/:id", getReasonLidById);
  *     responses:
  *       200: { description: Sabab yangilandi }
  */
-router.patch("/:id", updateReasonLid);
+router.patch("/:id", validate(updateReasonLidValidationSchema), updateReasonLid);
 /**
  * @swagger
  * /api/reasons/{id}:
